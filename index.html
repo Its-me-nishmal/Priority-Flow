@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Priority Flow — Countdown to 2026</title>
+  <style>
+    :root{
+      --bg:#0a0e1a; --card:#111827; --card-2:#1a1f2e; --muted:#94a3b8; --text:#e2e8f0;
+      --accent:#3b82f6; --accent-2:#8b5cf6; --success:#10b981; --warning:#f59e0b;
+      --glass: rgba(255,255,255,0.05); --border: rgba(255,255,255,0.08);
+    }
+    *{box-sizing:border-box; margin:0; padding:0}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:1rem; overflow-x:hidden}
+    .container{max-width:1400px; margin:0 auto}
+    
+    header{background:linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%); border-radius:1rem; padding:1.5rem; margin-bottom:1.5rem; border:1px solid var(--border); position:relative; overflow:hidden}
+    header::before{content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent))}
+    .header-content{display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+    .logo{width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.25rem; box-shadow:0 8px 16px rgba(59,130,246,0.3)}
+    .header-text h1{font-size:1.5rem; font-weight:700; background:linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text}
+    .header-text p{color:var(--muted); font-size:0.875rem; margin-top:0.25rem}
+    .header-actions{margin-left:auto; display:flex; gap:0.5rem; flex-wrap:wrap}
+    
+    button{background:var(--glass); border:1px solid var(--border); color:var(--text); padding:0.625rem 1rem; border-radius:0.5rem; cursor:pointer; font-size:0.875rem; font-weight:500; transition:all 0.2s; white-space:nowrap}
+    button:hover{background:rgba(255,255,255,0.08); transform:translateY(-1px)}
+    button.primary{background:linear-gradient(135deg, var(--accent), var(--accent-2)); border:none; color:#fff; box-shadow:0 4px 12px rgba(59,130,246,0.3)}
+    button.primary:hover{box-shadow:0 6px 16px rgba(59,130,246,0.4)}
+    
+    .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.5rem; margin-bottom:1.5rem}
+    
+    .card{background:linear-gradient(135deg, var(--card) 0%, var(--card-2) 100%); border-radius:1rem; padding:1.5rem; border:1px solid var(--border); position:relative; overflow:hidden; transition:transform 0.2s}
+    .card:hover{transform:translateY(-2px)}
+    .card-title{font-size:1.125rem; font-weight:600; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem}
+    .card-icon{width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.125rem}
+    
+    .countdown-wrapper{text-align:center; padding:2rem 0}
+    .countdown-display{font-size:3rem; font-weight:800; background:linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:2px; margin-bottom:1rem}
+    .countdown-meta{color:var(--muted); font-size:0.875rem}
+    
+    .progress-bar{height:8px; background:var(--glass); border-radius:999px; overflow:hidden; margin:1rem 0}
+    .progress-fill{height:100%; background:linear-gradient(90deg, var(--accent), var(--accent-2)); transition:width 0.3s; border-radius:999px}
+    .progress-label{display:flex; justify-content:space-between; font-size:0.875rem; color:var(--muted); margin-top:0.5rem}
+    
+    .task-block{background:var(--glass); border:1px solid var(--border); border-radius:0.75rem; padding:1rem; margin-bottom:0.75rem; display:flex; align-items:center; gap:1rem; transition:all 0.2s; cursor:pointer}
+    .task-block:hover{background:rgba(255,255,255,0.08); transform:translateX(4px)}
+    .task-block.completed{opacity:0.6; border-color:var(--success)}
+    .task-dot{width:12px; height:12px; border-radius:50%; flex-shrink:0}
+    .task-content{flex:1}
+    .task-title{font-weight:600; font-size:0.9375rem; margin-bottom:0.25rem}
+    .task-time{color:var(--muted); font-size:0.8125rem}
+    .task-checkbox{width:20px; height:20px; border:2px solid var(--border); border-radius:4px; display:flex; align-items:center; justify-content:center; transition:all 0.2s}
+    .task-checkbox.checked{background:var(--success); border-color:var(--success)}
+    .task-checkbox.checked::after{content:'✓'; color:#fff; font-size:0.75rem; font-weight:700}
+    
+    .stats-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:1rem; margin:1rem 0}
+    .stat-card{background:var(--glass); border:1px solid var(--border); border-radius:0.75rem; padding:1rem; text-align:center}
+    .stat-value{font-size:1.75rem; font-weight:700; background:linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text}
+    .stat-label{color:var(--muted); font-size:0.8125rem; margin-top:0.25rem}
+    
+    .schedule-day{background:var(--glass); border:1px solid var(--border); border-radius:0.75rem; padding:1rem; margin-bottom:0.75rem}
+    .schedule-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border)}
+    .schedule-date{font-weight:600}
+    .schedule-badge{background:var(--accent); color:#fff; padding:0.25rem 0.625rem; border-radius:999px; font-size:0.75rem; font-weight:600}
+    .schedule-tasks{display:flex; flex-direction:column; gap:0.5rem}
+    .schedule-task{display:flex; justify-content:space-between; align-items:center; font-size:0.875rem; padding:0.5rem; background:rgba(255,255,255,0.02); border-radius:0.5rem}
+    
+    @media (max-width:768px){
+      .header-content{flex-direction:column; align-items:flex-start}
+      .header-actions{width:100%; justify-content:flex-start}
+      .countdown-display{font-size:2rem}
+      .grid{grid-template-columns:1fr}
+    }
+    
+    ::-webkit-scrollbar{width:8px; height:8px}
+    ::-webkit-scrollbar-track{background:var(--card)}
+    ::-webkit-scrollbar-thumb{background:var(--glass); border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.1)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-content">
+        <div class="logo">PF</div>
+        <div class="header-text">
+          <h1>Priority Flow — 2026 Countdown</h1>
+          <p>Track daily tasks with smart progress monitoring • Jan 1, 2026</p>
+        </div>
+        <div class="header-actions">
+          <button id="resetBtn">🔄 Reset</button>
+          <button class="primary" id="downloadBtn">💾 Save</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon" style="background:linear-gradient(135deg, var(--accent), var(--accent-2))">⏰</div>
+          Time Remaining
+        </div>
+        <div class="countdown-wrapper">
+          <div class="countdown-display" id="countdown">-- : -- : -- : --</div>
+          <div class="countdown-meta" id="nowTime">Loading...</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="yearProgress"></div>
+        </div>
+        <div class="progress-label">
+          <span>Year Progress</span>
+          <span id="yearPercent">0%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon" style="background:linear-gradient(135deg, var(--success), var(--warning))">📊</div>
+          Your Progress
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="totalCompleted">0</div>
+            <div class="stat-label">Tasks Done</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="todayCompleted">0</div>
+            <div class="stat-label">Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="streak">0</div>
+            <div class="stat-label">Day Streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="completionRate">0%</div>
+            <div class="stat-label">Rate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:linear-gradient(135deg, var(--accent), var(--accent-2))">📋</div>
+        Today's Schedule
+        <span style="margin-left:auto; color:var(--muted); font-size:0.875rem" id="todayDate"></span>
+      </div>
+      <div id="todayTasks"></div>
+      <div class="progress-bar" style="margin-top:1rem">
+        <div class="progress-fill" id="todayProgress"></div>
+      </div>
+      <div class="progress-label">
+        <span>Daily Progress</span>
+        <span id="todayPercent">0%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon" style="background:linear-gradient(135deg, var(--accent-2), var(--accent))">📅</div>
+        Upcoming Schedule
+        <div style="margin-left:auto; display:flex; gap:0.5rem">
+          <button id="show7">7 days</button>
+          <button id="show14">14 days</button>
+        </div>
+      </div>
+      <div id="scheduleList" style="max-height:400px; overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <script>
+    const target = new Date(2026, 0, 1, 0, 0, 0);
+    const STORAGE_KEY = 'priorityFlow_data';
+    
+    const dailyTasks = [
+      {id:'job-morning', label:'Morning — Job Coding', start:'07:00', end:'09:00', tag:'Priority 1', color:'#0ea5a2'},
+      {id:'business', label:'Mid-morning — Your Business', start:'10:00', end:'11:00', tag:'Priority 2', color:'#f59e0b'},
+      {id:'learning', label:'Before lunch — Learning', start:'11:00', end:'12:00', tag:'Priority 4', color:'#a78bfa'},
+      {id:'content', label:'Afternoon — Content', start:'15:00', end:'16:00', tag:'Priority 3', color:'#60a5fa'},
+      {id:'personal', label:'Night — Personal Coding', start:'20:00', end:'21:00', tag:'Optional', color:'#10b981'}
+    ];
+
+    function loadData(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if(saved){
+        try{ return JSON.parse(saved); }
+        catch(e){ return {completions:{}, stats:{total:0, streak:0}}; }
+      }
+      return {completions:{}, stats:{total:0, streak:0}};
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getDateKey(date){
+      return date.toISOString().split('T')[0];
+    }
+
+    function getTodayKey(){
+      return getDateKey(new Date());
+    }
+
+    let appData = loadData();
+
+    function pad(n){return n.toString().padStart(2,'0');}
+
+    function updateCountdown(){
+      const now = new Date();
+      document.getElementById('nowTime').textContent = now.toLocaleString('en-US', {dateStyle:'full', timeStyle:'short'});
+      
+      const diff = target - now;
+      if (diff <= 0){
+        document.getElementById('countdown').textContent = '00d : 00h : 00m : 00s';
+        document.getElementById('yearProgress').style.width = '100%';
+        document.getElementById('yearPercent').textContent = '100%';
+        return;
+      }
+      
+      const secs = Math.floor(diff / 1000);
+      const days = Math.floor(secs / (3600*24));
+      const hours = Math.floor((secs % (3600*24)) / 3600);
+      const minutes = Math.floor((secs % 3600) / 60);
+      const seconds = secs % 60;
+      
+      document.getElementById('countdown').textContent = `${pad(days)}d : ${pad(hours)}h : ${pad(minutes)}m : ${pad(seconds)}s`;
+
+      const yearStart = new Date(2025, 0, 1);
+      const total = target - yearStart;
+      const passed = now - yearStart;
+      const pct = Math.max(0, Math.min(100, (passed / total) * 100));
+      document.getElementById('yearProgress').style.width = pct + '%';
+      document.getElementById('yearPercent').textContent = pct.toFixed(1) + '%';
+    }
+
+    function toggleTask(taskId){
+      const today = getTodayKey();
+      if(!appData.completions[today]) appData.completions[today] = {};
+      
+      appData.completions[today][taskId] = !appData.completions[today][taskId];
+      
+      appData.stats.total = Object.values(appData.completions).reduce((sum, day)=>{
+        return sum + Object.values(day).filter(v=>v).length;
+      }, 0);
+      
+      calculateStreak();
+      
+      saveData(appData);
+      renderTodayTasks();
+      updateStats();
+    }
+
+    function calculateStreak(){
+      let streak = 0;
+      const today = new Date();
+      
+      for(let i=0; i<365; i++){
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const key = getDateKey(date);
+        const dayData = appData.completions[key];
+        
+        if(dayData && Object.values(dayData).some(v=>v)){
+          streak++;
+        } else if(i > 0){
+          break;
+        }
+      }
+      
+      appData.stats.streak = streak;
+    }
+
+    function renderTodayTasks(){
+      const today = getTodayKey();
+      const todayData = appData.completions[today] || {};
+      const container = document.getElementById('todayTasks');
+      
+      container.innerHTML = dailyTasks.map(task=>{
+        const isComplete = todayData[task.id] || false;
+        return `
+          <div class="task-block ${isComplete?'completed':''}" onclick="toggleTask('${task.id}')">
+            <div class="task-dot" style="background:${task.color}"></div>
+            <div class="task-content">
+              <div class="task-title">${task.label}</div>
+              <div class="task-time">${task.start} — ${task.end}</div>
+            </div>
+            <div class="task-checkbox ${isComplete?'checked':''}"></div>
+          </div>
+        `;
+      }).join('');
+      
+      const completed = Object.values(todayData).filter(v=>v).length;
+      const total = dailyTasks.length;
+      const pct = total > 0 ? (completed / total) * 100 : 0;
+      document.getElementById('todayProgress').style.width = pct + '%';
+      document.getElementById('todayPercent').textContent = Math.round(pct) + '%';
+      
+      document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
+    }
+
+    function updateStats(){
+      const today = getTodayKey();
+      const todayData = appData.completions[today] || {};
+      const todayCompleted = Object.values(todayData).filter(v=>v).length;
+      
+      document.getElementById('totalCompleted').textContent = appData.stats.total;
+      document.getElementById('todayCompleted').textContent = todayCompleted;
+      document.getElementById('streak').textContent = appData.stats.streak;
+      
+      let totalPossible = 0;
+      let totalDone = 0;
+      for(let i=0; i<7; i++){
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const key = getDateKey(date);
+        const dayData = appData.completions[key] || {};
+        totalPossible += dailyTasks.length;
+        totalDone += Object.values(dayData).filter(v=>v).length;
+      }
+      const rate = totalPossible > 0 ? Math.round((totalDone / totalPossible) * 100) : 0;
+      document.getElementById('completionRate').textContent = rate + '%';
+    }
+
+    function renderSchedule(days){
+      const container = document.getElementById('scheduleList');
+      const now = new Date();
+      
+      container.innerHTML = Array.from({length:days}, (_, i)=>{
+        const date = new Date(now);
+        date.setDate(date.getDate() + i + 1);
+        const dateKey = getDateKey(date);
+        const dayData = appData.completions[dateKey] || {};
+        const completed = Object.values(dayData).filter(v=>v).length;
+        
+        return `
+          <div class="schedule-day">
+            <div class="schedule-header">
+              <div class="schedule-date">${date.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})}</div>
+              <div class="schedule-badge">${completed}/${dailyTasks.length} done</div>
+            </div>
+            <div class="schedule-tasks">
+              ${dailyTasks.map(task=>`
+                <div class="schedule-task">
+                  <div style="display:flex; align-items:center; gap:0.5rem">
+                    <div style="width:8px; height:8px; border-radius:50%; background:${task.color}"></div>
+                    ${task.label}
+                  </div>
+                  <span style="color:var(--muted)">${task.start} — ${task.end}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('show7').addEventListener('click', ()=>renderSchedule(7));
+    document.getElementById('show14').addEventListener('click', ()=>renderSchedule(14));
+    
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      if(confirm('Reset all progress? This cannot be undone.')){
+        localStorage.removeItem(STORAGE_KEY);
+        appData = {completions:{}, stats:{total:0, streak:0}};
+        renderTodayTasks();
+        updateStats();
+        renderSchedule(7);
+      }
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'priority-flow-' + new Date().toISOString().split('T')[0] + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    window.toggleTask = toggleTask;
+
+    renderTodayTasks();
+    updateStats();
+    renderSchedule(7);
+    updateCountdown();
+    
+    setInterval(updateCountdown, 1000);
+    
+    setInterval(()=>{
+      const now = new Date();
+      if(now.getHours()===0 && now.getMinutes()===0){
+        renderTodayTasks();
+        updateStats();
+        renderSchedule(7);
+      }
+    }, 60000);
+  </script>
+</body>
+</html>
